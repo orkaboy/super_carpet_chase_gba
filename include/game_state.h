@@ -13,6 +13,8 @@
 
 #define BOSS_Y_PLANE        int2fx(64)
 
+#define PLAYER_SPELL_COOLDOWN 10
+
 void game_state_on_entry(void);
 int game_state_update(void);
 void game_state_on_exit(void);

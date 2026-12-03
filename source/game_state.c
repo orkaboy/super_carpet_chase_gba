@@ -93,11 +93,6 @@ void game_state_on_entry(void) {
     obj_set_attr(&obj_buffer[PCARPET_HWSPRITE], ATTR0_SQUARE, ATTR1_SIZE_32, ATTR2_PRIO(2) | ATTR2_PALBANK(0) | PCARPET_TID);
     obj_set_pos(&obj_buffer[PCARPET_HWSPRITE], SCREEN_WIDTH/2 - PCARPET_W, SCREEN_HEIGHT - 32);
 
-    // TODO: TEMP, move to spell
-    obj_set_attr(&obj_buffer[PSPELL_HWSPRITE], ATTR0_SQUARE | ATTR0_HIDE, ATTR1_SIZE_16, ATTR2_PRIO(1) | ATTR2_PALBANK(4) | PSPELL_TID);
-    obj_set_pos(&obj_buffer[PSPELL_HWSPRITE], SCREEN_WIDTH/2 - 8, SCREEN_HEIGHT/2 - 8);
-
-
     // Initialize state
     game_scroll_speed = 0;
     game_height = GAME_HEIGHT_START;
@@ -112,6 +107,8 @@ void game_state_on_entry(void) {
     // For mode7
 	irq_add(II_HBLANK, (fnptr)m7_hbl_gnd);
 }
+
+int player_spell_cooldown = 0;
 
 int game_state_update(void) {
     // Handle input
@@ -128,10 +125,14 @@ int game_state_update(void) {
     if(player.jumping) {
         player.vel.y += PLAYER_JUMP_GRAVITY;
     }
-    // TODO: Fire with B? // TODO: TEMP
-    if(key_hit(KEY_B)) {
-        //TODO: Fire delay
-        spawn_player_spell();
+    // Fire with B
+    if(player_spell_cooldown > 0) {
+        player_spell_cooldown--;
+    } else {
+        if(key_is_down(KEY_B)) {
+            spawn_player_spell();
+            player_spell_cooldown = PLAYER_SPELL_COOLDOWN;
+        }
     }
     // TODO: Shield/Special with L/B?
 
