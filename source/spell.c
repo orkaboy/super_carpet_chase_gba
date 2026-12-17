@@ -2,6 +2,9 @@
 #include "sprites.h"
 #include "gfx.h"
 
+#define PSPELL_PAL 4
+#define ESPELL_PAL 3
+
 spell_t spell_pool[NUM_SPELLS];
 
 void init_spells(void) {
@@ -9,8 +12,10 @@ void init_spells(void) {
     for(int idx = 0; idx < NUM_SPELLS; ++idx, s++) {
         s->alive = 0;
         int hwsprite = PSPELL_HWSPRITE + idx;
+        int pal = idx < NUM_PLAYER_SPELLS ? PSPELL_PAL : ESPELL_PAL;
+        int flip = idx < NUM_PLAYER_SPELLS ? 0 : ATTR1_VFLIP;
         // TODO: Boss spells
-        obj_set_attr(&obj_buffer[hwsprite], ATTR0_SQUARE | ATTR0_HIDE, ATTR1_SIZE_16, ATTR2_PRIO(1) | ATTR2_PALBANK(4) | PSPELL_TID);
+        obj_set_attr(&obj_buffer[hwsprite], ATTR0_SQUARE | ATTR0_HIDE, ATTR1_SIZE_16 | flip, ATTR2_PRIO(1) | ATTR2_PALBANK(pal) | PSPELL_TID);
     }
 }
 

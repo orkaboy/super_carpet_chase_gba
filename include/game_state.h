@@ -13,7 +13,12 @@
 
 #define BOSS_Y_PLANE        int2fx(64)
 
-#define PLAYER_SPELL_COOLDOWN 10
+#define PLAYER_SPELL_COOLDOWN   10
+#define PLAYER_COLL_W           16
+#define PLAYER_COLL_H           16
+#define SPELL_COLL_W            8
+#define SPELL_COLL_H            8
+
 
 void game_state_on_entry(void);
 int game_state_update(void);
