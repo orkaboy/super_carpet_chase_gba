@@ -110,12 +110,37 @@ void game_state_on_entry(void) {
 
 int player_spell_cooldown = 0;
 
+// TODO: Move elsewhere?
 static inline int _bb_overlap(RECT32* a, RECT32* b) {
     if(a->top >= b->bottom) return 0;
     if(a->bottom < b->top) return 0;
     if(a->left >= b->right) return 0;
     if(a->right < b->left) return 0;
     return 1;
+}
+
+void handle_enemy_spell_collisions(void) {
+    static RECT32 coll1;
+    static RECT32 coll2;
+
+    coll1.top       = fx2int(player.pos.y) - PLAYER_COLL_H/2;
+    coll1.bottom    = fx2int(player.pos.y) + PLAYER_COLL_H/2;
+    coll1.left      = fx2int(player.pos.x) - PLAYER_COLL_W/2;
+    coll1.right     = fx2int(player.pos.x) + PLAYER_COLL_W/2;
+    // TODO: Collision between spells and player
+    spell_t* spell = &spell_pool[NUM_PLAYER_SPELLS];
+    for(int idx = NUM_PLAYER_SPELLS; idx < NUM_SPELLS; ++idx) {
+        coll2.top       = fx2int(spell->pos.y) - SPELL_COLL_H/2;
+        coll2.bottom    = fx2int(spell->pos.y) + SPELL_COLL_H/2;
+        coll2.left      = fx2int(spell->pos.x) - SPELL_COLL_W/2;
+        coll2.right     = fx2int(spell->pos.x) + SPELL_COLL_W/2;
+
+        if(_bb_overlap(&coll1, &coll2)) {
+            end_spell(idx);
+            // TODO: take hit
+        }
+        spell++;
+    }
 }
 
 int game_state_update(void) {
@@ -187,30 +212,7 @@ int game_state_update(void) {
         player.jumping = 0;
     }
 
-    // TODO: Move elsewhere?
-    {
-        static RECT32 coll1;
-        static RECT32 coll2;
-
-        coll1.top       = fx2int(player.pos.y) - PLAYER_COLL_H/2;
-        coll1.bottom    = fx2int(player.pos.y) + PLAYER_COLL_H/2;
-        coll1.left      = fx2int(player.pos.x) - PLAYER_COLL_W/2;
-        coll1.right     = fx2int(player.pos.x) + PLAYER_COLL_W/2;
-        // TODO: Collision between spells and player
-        spell_t* spell = &spell_pool[NUM_PLAYER_SPELLS];
-        for(int idx = NUM_PLAYER_SPELLS; idx < NUM_SPELLS; ++idx) {
-            coll2.top       = fx2int(spell->pos.y) - SPELL_COLL_H/2;
-            coll2.bottom    = fx2int(spell->pos.y) + SPELL_COLL_H/2;
-            coll2.left      = fx2int(spell->pos.x) - SPELL_COLL_W/2;
-            coll2.right     = fx2int(spell->pos.x) + SPELL_COLL_W/2;
-
-            if(_bb_overlap(&coll1, &coll2)) {
-                end_spell(idx);
-                // TODO: take hit
-            }
-            spell++;
-        }
-    }
+    handle_enemy_spell_collisions();
 
     // Carpet should stay at same height when jumping
     obj_set_pos(&obj_buffer[PWIZARD_HWSPRITE], fx2int(player.pos.x) - PWIZARD_W/2, fx2int(player.pos.y)-PWIZARD_H/2-18);
