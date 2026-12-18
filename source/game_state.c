@@ -188,20 +188,28 @@ int game_state_update(void) {
     }
 
     // TODO: Move elsewhere?
-    static RECT32 coll1;
-    static RECT32 coll2;
+    {
+        static RECT32 coll1;
+        static RECT32 coll2;
 
-    coll1.top       = fx2int(player.pos.y) - PLAYER_COLL_H/2;
-    coll1.bottom    = fx2int(player.pos.y) + PLAYER_COLL_H/2;
-    coll1.left      = fx2int(player.pos.x) - PLAYER_COLL_W/2;
-    coll1.right     = fx2int(player.pos.x) + PLAYER_COLL_W/2;
-    // TODO: Collision between spells and player
-    for(int idx = NUM_PLAYER_SPELLS; idx < NUM_SPELLS; ++idx) {
+        coll1.top       = fx2int(player.pos.y) - PLAYER_COLL_H/2;
+        coll1.bottom    = fx2int(player.pos.y) + PLAYER_COLL_H/2;
+        coll1.left      = fx2int(player.pos.x) - PLAYER_COLL_W/2;
+        coll1.right     = fx2int(player.pos.x) + PLAYER_COLL_W/2;
+        // TODO: Collision between spells and player
+        spell_t* spell = &spell_pool[NUM_PLAYER_SPELLS];
+        for(int idx = NUM_PLAYER_SPELLS; idx < NUM_SPELLS; ++idx) {
+            coll2.top       = fx2int(spell->pos.y) - SPELL_COLL_H/2;
+            coll2.bottom    = fx2int(spell->pos.y) + SPELL_COLL_H/2;
+            coll2.left      = fx2int(spell->pos.x) - SPELL_COLL_W/2;
+            coll2.right     = fx2int(spell->pos.x) + SPELL_COLL_W/2;
 
-        coll2.top       = fx2int(player.pos.y) - SPELL_COLL_H/2;
-        coll2.bottom    = fx2int(player.pos.y) + SPELL_COLL_H/2;
-        coll2.left      = fx2int(player.pos.x) - SPELL_COLL_W/2;
-        coll2.right     = fx2int(player.pos.x) + SPELL_COLL_W/2;
+            if(_bb_overlap(&coll1, &coll2)) {
+                end_spell(idx);
+                // TODO: take hit
+            }
+            spell++;
+        }
     }
 
     // Carpet should stay at same height when jumping
