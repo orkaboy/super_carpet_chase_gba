@@ -143,6 +143,27 @@ void handle_enemy_spell_collisions(void) {
     }
 }
 
+void handle_background_scroll(void) {
+    // Speed up game scroll
+    game_scroll_speed += GAME_SCROLL_ACC;
+    game_scroll_speed = min(game_scroll_speed, GAME_SCROLL_MAX);
+
+    FIXED rise_speed = (game_height < GAME_HEIGHT_MAX) ? GAME_HEIGHT_VEL : 0;
+    game_height += GAME_HEIGHT_VEL;
+    game_height = min(game_height, GAME_HEIGHT_MAX);
+
+    // Set camera rotation
+    m7_rotate(&m7_level.camera, int2fx(7), 0);
+    // Move camera slowly forward
+    VECTOR dir = {0, rise_speed, -game_scroll_speed};
+    m7_translate_level(&m7_level.camera, &dir);
+
+    // Handle mode7 bg
+    m7_prep_horizon(&m7_level);
+    m7_update_sky(&m7_level);
+    m7_prep_affines(&m7_level);
+}
+
 int game_state_update(void) {
     // Handle input
     if(key_hit(KEY_START)) {
@@ -169,24 +190,7 @@ int game_state_update(void) {
     }
     // TODO: Shield/Special with L/B?
 
-    // Speed up game scroll
-    game_scroll_speed += GAME_SCROLL_ACC;
-    game_scroll_speed = min(game_scroll_speed, GAME_SCROLL_MAX);
-
-    FIXED rise_speed = (game_height < GAME_HEIGHT_MAX) ? GAME_HEIGHT_VEL : 0;
-    game_height += GAME_HEIGHT_VEL;
-    game_height = min(game_height, GAME_HEIGHT_MAX);
-
-    // Set camera rotation
-    m7_rotate(&m7_level.camera, int2fx(7), 0);
-    // Move camera slowly forward
-    VECTOR dir = {0, rise_speed, -game_scroll_speed};
-    m7_translate_level(&m7_level.camera, &dir);
-
-    // Handle mode7 bg
-    m7_prep_horizon(&m7_level);
-    m7_update_sky(&m7_level);
-    m7_prep_affines(&m7_level);
+    handle_background_scroll();
 
     // TODO: TEMP, rain enemy spells from above
     static int espell_cd = 180;
